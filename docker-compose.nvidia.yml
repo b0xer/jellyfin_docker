@@ -1,0 +1,10 @@
+# NVIDIA GPU override, enabled by scripts/install.sh. Requires nvidia-container-toolkit on the host.
+services:
+  jellyfin:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${NVIDIA_GPU:-0}"]
+              capabilities: [gpu]

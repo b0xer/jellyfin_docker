@@ -1,0 +1,30 @@
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:${JELLYFIN_VERSION:-12.4}
+    container_name: jellyfin
+    hostname: jellyfin
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    # Explicit DNS: otherwise a container started before the host has its DHCP lease gets no nameservers.
+    dns:
+      - ${DNS_PRIMARY:-1.1.1.1}
+      - ${DNS_SECONDARY:-9.9.9.9}
+    ports:
+      - "${JELLYFIN_BIND:-0.0.0.0}:${JELLYFIN_PORT:-8096}:8096"
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - jellyfin_config:/config
+      - jellyfin_cache:/cache
+      # Writable: deleting an item in Jellyfin deletes the real file.
+      - type: bind
+        source: ${MEDIA_DIR:-~/media}
+        target: /media
+        bind:
+          create_host_path: false
+
+volumes:
+  jellyfin_config:
+    name: jellyfin_config
+  jellyfin_cache:
+    name: jellyfin_cache
